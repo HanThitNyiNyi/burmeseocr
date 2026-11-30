@@ -1,0 +1,266 @@
+{
+    "version": "4.5.6",
+    "flags": {},
+    "shapes": [
+        {
+            "label": "ရွှေကြက်ဥ",
+            "points": [
+                [
+                    387.137921,
+                    193.554992
+                ],
+                [
+                    830.199825,
+                    344.65702899999997
+                ]
+            ],
+            "group_id": null,
+            "shape_type": "rectangle",
+            "flags": {}
+        },
+        {
+            "label": "ကုန်မျိုးစုံရောင်းဝယ်ရေး",
+            "points": [
+                [
+                    359.820064,
+                    369.413873
+                ],
+                [
+                    817.394567,
+                    445.81856200000004
+                ]
+            ],
+            "group_id": null,
+            "shape_type": "rectangle",
+            "flags": {}
+        },
+        {
+            "label": "အမှတ် (၂၈) ရန်ကင်းတောင်၊ ကမ်းနားလမ်း၊ ပုသိမ်မြို့ ။",
+            "points": [
+                [
+                    163.472772,
+                    449.660139
+                ],
+                [
+                    986.423965,
+                    511.125374
+                ]
+            ],
+            "group_id": null,
+            "shape_type": "rectangle",
+            "flags": {}
+        },
+        {
+            "label": "09 - 764 231 837",
+            "points": [
+                [
+                    422.992641,
+                    545.272714
+                ],
+                [
+                    796.906156,
+                    595.213218
+                ]
+            ],
+            "group_id": null,
+            "shape_type": "rectangle",
+            "flags": {}
+        },
+        {
+            "label": "Vou No : P123062366 Date:20/06/2023",
+            "points": [
+                [
+                    95.591274,
+                    661.930079
+                ],
+                [
+                    1001.753138,
+                    717.549653
+                ]
+            ],
+            "group_id": null,
+            "shape_type": "rectangle",
+            "flags": {}
+        },
+        {
+            "label": "Payment : Cash Down Time:08:04:03 PM",
+            "points": [
+                [
+                    95.591274,
+                    730.673377
+                ],
+                [
+                    1031.7502220000001,
+                    781.293456
+                ]
+            ],
+            "group_id": null,
+            "shape_type": "rectangle",
+            "flags": {}
+        },
+        {
+            "label": "Customer: Customer",
+            "points": [
+                [
+                    89.341863,
+                    831.913591
+                ],
+                [
+                    503.051623,
+                    885.658347
+                ]
+            ],
+            "group_id": null,
+            "shape_type": "rectangle",
+            "flags": {}
+        },
+        {
+            "label": "အမျိုးအမည်",
+            "points": [
+                [
+                    91.841524,
+                    918.155178
+                ],
+                [
+                    337.442646,
+                    1008.771359
+                ]
+            ],
+            "group_id": null,
+            "shape_type": "rectangle",
+            "flags": {}
+        },
+        {
+            "label": "ခု နှုန်း သင့်ငွေ",
+            "points": [
+                [
+                    504.301425,
+                    920.654926
+                ],
+                [
+                    1049.873384,
+                    1010.6461770000001
+                ]
+            ],
+            "group_id": null,
+            "shape_type": "rectangle",
+            "flags": {}
+        },
+        {
+            "label": "အဇိုလာ 6ကီလို 20,000 120,000",
+            "points": [
+                [
+                    79.342759,
+                    1033.14399
+                ],
+                [
+                    1083.620103,
+                    1115.63597
+                ]
+            ],
+            "group_id": null,
+            "shape_type": "rectangle",
+            "flags": {}
+        },
+        {
+            "label": "ကျသင့်ငွေ 120,000",
+            "points": [
+                [
+                    601.792061,
+                    1145.633111
+                ],
+                [
+                    1082.995202,
+                    1223.750497
+                ]
+            ],
+            "group_id": null,
+            "shape_type": "rectangle",
+            "flags": {}
+        },
+        {
+            "label": "လျှော့ငွေ 60,000",
+            "points": [
+                [
+                    631.789145,
+                    1283.119763
+                ],
+                [
+                    1071.746296,
+                    1351.238102
+                ]
+            ],
+            "group_id": null,
+            "shape_type": "rectangle",
+            "flags": {}
+        },
+        {
+            "label": "စုစုပေါင်း 60,000",
+            "points": [
+                [
+                    610.541134,
+                    1391.859191
+                ],
+                [
+                    1079.245566,
+                    1478.725708
+                ]
+            ],
+            "group_id": null,
+            "shape_type": "rectangle",
+            "flags": {}
+        },
+        {
+            "label": "ပေးငွေ - 60,000",
+            "points": [
+                [
+                    51.030008,
+                    1538.94894
+                ],
+                [
+                    503.055593,
+                    1602.121517
+                ]
+            ],
+            "group_id": null,
+            "shape_type": "rectangle",
+            "flags": {}
+        },
+        {
+            "label": "ပြန်အမ်းငွေ - 0",
+            "points": [
+                [
+                    45.054234,
+                    1662.733082
+                ],
+                [
+                    382.686173,
+                    1736.57672
+                ]
+            ],
+            "group_id": null,
+            "shape_type": "rectangle",
+            "flags": {}
+        },
+        {
+            "label": "ဝယ်ယူအားပေးမူကို … အထူးကျေးဇူးတင်ပါသည်။",
+            "points": [
+                [
+                    50.525233,
+                    1810.268009
+                ],
+                [
+                    1026.712679,
+                    1922.954274
+                ]
+            ],
+            "group_id": null,
+            "shape_type": "rectangle",
+            "flags": {}
+        }
+    ],
+    "imagePath": "MYANMAR_RECEIPT_051688.jpg",
+    "imageData": null,
+    "imageHeight": 2048,
+    "imageWidth": 1258
+}

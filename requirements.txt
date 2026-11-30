@@ -1,0 +1,9 @@
+torch>=2.0
+numpy
+Pillow
+opencv-python
+albumentations
+openpyxl
+datasets
+huggingface_hub
+matplotlib

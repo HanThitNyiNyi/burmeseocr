@@ -1,0 +1,97 @@
+# ============================================================================
+# yayshay — gitignore
+# ============================================================================
+# Keeps the GitHub repo lean. Large training data and model weights are
+# distributed via HuggingFace, not git.
+
+# -------- Python --------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# -------- Virtual environments --------
+venv/
+env/
+.venv/
+.env
+
+# -------- IDE/editor --------
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# -------- Model weights (host on HF, not GitHub) --------
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.ckpt
+models/
+!models/.gitkeep
+
+# -------- Downloaded HF cache --------
+hf_cache/
+.cache/
+
+# -------- Runtime output --------
+demo_output/
+logs/
+*.log
+_smoke_demo/
+synthetic_demo/
+
+# -------- Training artifacts --------
+checkpoints/
+post_ocr_corrector*/
+post_ocr_syllable_*/
+vg_lc_checkpoints/
+history*.json
+!scripts/examples/history*.json
+post_ocr_pairs*.jsonl
+char_lm_*.json
+!scripts/examples/char_lm_*.json
+syllable_vocab.json
+
+# -------- Large training datasets (users download separately) --------
+# Public Domain / CC: these are large so we point users at HF instead
+02_printed_docs/                 # alexbeatson/burmese_ocr_data — 622 MB
+03_handwritten_chars/            # not used in final pipeline
+04_synthetic/                    # regenerated at training time
+
+# Keep BHSD since it's < 100 MB and CC-BY (requires attribution — see README)
+# 05_handwritten_sentences/      # intentionally NOT ignored
+
+# Keep Appen bills — small and required for the demo
+# 01_appen_bills/                # intentionally NOT ignored
+
+# -------- Build / release artifacts --------
+*.zip
+*.tar.gz
+*.rar
+
+# -------- Credentials / secrets --------
+.env.local
+.env.production
+secrets.*
+*.key
+*.pem
