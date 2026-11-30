@@ -390,11 +390,164 @@ def _list_fonts(dir_path: Path) -> List[Path]:
     return sorted(list(dir_path.glob("*.ttf")) + list(dir_path.glob("*.otf")))
 
 
+# --- HarfBuzz + FreeType complex-script renderer ---
+# PIL's default text layout does not perform Myanmar text shaping (vowel
+# reordering, consonant stacking, medial attachment, tone mark placement).
+# Below we use uharfbuzz for shaping and freetype-py for glyph rasterization.
+# This renders Burmese script correctly on all platforms including Windows,
+# without requiring libraqm or system HarfBuzz installation.
+
+try:
+    import uharfbuzz as _hb
+    import freetype as _ft
+    _SHAPING_AVAILABLE = True
+except Exception:
+    _SHAPING_AVAILABLE = False
+
+
+# Cache HarfBuzz + FreeType face objects per font path (expensive to create)
+_SHAPING_CACHE: dict = {}
+
+
+def _get_shaping_font(font_path: Path, font_size: int):
+    """Load a font for HarfBuzz shaping + FreeType rasterization. Cached."""
+    key = (str(font_path), font_size)
+    if key in _SHAPING_CACHE:
+        return _SHAPING_CACHE[key]
+
+    # HarfBuzz font for shaping
+    with open(font_path, "rb") as f:
+        font_bytes = f.read()
+    hb_blob = _hb.Blob(font_bytes)
+    hb_face = _hb.Face(hb_blob)
+    hb_font = _hb.Font(hb_face)
+    hb_font.scale = (font_size * 64, font_size * 64)   # 26.6 fixed-point
+
+    # FreeType face for rasterization
+    ft_face = _ft.Face(str(font_path))
+    ft_face.set_char_size(font_size * 64)
+
+    _SHAPING_CACHE[key] = (hb_font, ft_face)
+    return hb_font, ft_face
+
+
+def _shape_and_rasterize(text: str, font_path: Path, font_size: int,
+                          ink_color: Tuple[int, int, int],
+                          bg_color: Tuple[int, int, int],
+                          padding: int) -> Image.Image:
+    """Shape text with HarfBuzz, rasterize with FreeType, composite to PIL."""
+    hb_font, ft_face = _get_shaping_font(font_path, font_size)
+
+    # 1. Shape the text — HarfBuzz handles Myanmar reordering + stacking
+    buf = _hb.Buffer()
+    buf.add_str(text)
+    buf.guess_segment_properties()
+    _hb.shape(hb_font, buf)
+    infos = buf.glyph_infos
+    positions = buf.glyph_positions
+
+    if not infos:
+        return Image.new("RGB", (max(1, 2 * padding),
+                                  max(1, font_size + 2 * padding)), bg_color)
+
+    # 2. First pass: load each glyph and IMMEDIATELY COPY the bitmap data.
+    # CRITICAL: FreeType reuses the same internal buffer on every load_glyph
+    # call, so we cannot store references — we must copy the pixel data
+    # out into our own numpy arrays before loading the next glyph.
+    glyphs = []
+    pen_x = 0.0
+    x_min = y_min = float("inf")
+    x_max = y_max = float("-inf")
+
+    for info, pos in zip(infos, positions):
+        gid = info.codepoint                     # glyph INDEX after shaping
+        ft_face.load_glyph(gid, _ft.FT_LOAD_RENDER)
+        bitmap = ft_face.glyph.bitmap
+        bw = bitmap.width
+        bh = bitmap.rows
+        pitch = abs(bitmap.pitch)
+        bl = ft_face.glyph.bitmap_left
+        bt = ft_face.glyph.bitmap_top
+
+        # COPY the bitmap pixel data NOW (before the next load_glyph wipes it)
+        arr = None
+        if bw > 0 and bh > 0 and len(bitmap.buffer) > 0:
+            raw = np.array(bitmap.buffer, dtype=np.uint8)
+            if pitch >= bw:
+                arr = raw.reshape((bh, pitch))[:, :bw].copy()
+            else:
+                arr = raw.reshape((bh, bw)).copy()
+
+        x_off = pos.x_offset / 64.0
+        y_off = pos.y_offset / 64.0
+        x_adv = pos.x_advance / 64.0
+
+        # Glyph top-left in image coordinates (baseline at y = 0, up is negative)
+        gx = pen_x + x_off + bl
+        gy = -bt - y_off
+
+        glyphs.append({"arr": arr, "x": gx, "y": gy, "w": bw, "h": bh})
+
+        if arr is not None:
+            x_min = min(x_min, gx)
+            x_max = max(x_max, gx + bw)
+            y_min = min(y_min, gy)
+            y_max = max(y_max, gy + bh)
+
+        pen_x += x_adv
+
+    # Handle degenerate case — no visible glyphs
+    if x_max <= x_min or y_max <= y_min:
+        W = max(1, int(pen_x) + 2 * padding)
+        H = max(1, font_size + 2 * padding)
+        return Image.new("RGB", (W, H), bg_color)
+
+    # 3. Allocate PIL image sized to the shaped bounding box + padding
+    W = int(x_max - x_min) + 2 * padding
+    H = int(y_max - y_min) + 2 * padding
+    img = Image.new("RGB", (max(1, W), max(1, H)), bg_color)
+
+    # 4. Composite each glyph at its shaped position
+    for g in glyphs:
+        arr = g["arr"]
+        if arr is None:
+            continue
+        bh_, bw_ = arr.shape
+        glyph_rgb = np.full((bh_, bw_, 3), ink_color, dtype=np.uint8)
+        glyph_pil = Image.fromarray(glyph_rgb, mode="RGB")
+        alpha = Image.fromarray(arr, mode="L")
+        dx = int(g["x"] - x_min) + padding
+        dy = int(g["y"] - y_min) + padding
+        img.paste(glyph_pil, (dx, dy), mask=alpha)
+
+    return img
+
+
 def render_text_line(text: str, font_path: Path, font_size: int = 28,
                       ink_color: Tuple[int, int, int] = (0, 0, 0),
                       bg_color: Tuple[int, int, int] = (255, 255, 255),
                       padding: int = 8) -> Image.Image:
-    """Render text to a tightly cropped RGB image via PIL+TTF."""
+    """Render text to a tightly cropped RGB image.
+
+    Uses HarfBuzz (via uharfbuzz) for Myanmar complex text shaping with
+    FreeType (via freetype-py) for glyph rasterization. This produces
+    visually correct Burmese output with proper vowel reordering,
+    consonant stacking, medial attachment, and tone mark placement.
+
+    Falls back to PIL's basic text drawing if uharfbuzz/freetype-py aren't
+    installed — that fallback does NOT shape Myanmar correctly.
+    """
+    if _SHAPING_AVAILABLE:
+        try:
+            return _shape_and_rasterize(
+                text, font_path, font_size, ink_color, bg_color, padding,
+            )
+        except Exception as e:
+            # Fall through to PIL fallback if shaping fails for any reason
+            import sys
+            print(f"[warn] HarfBuzz shaping failed ({e}), using PIL fallback", file=sys.stderr)
+
+    # Fallback: original PIL renderer (does NOT shape Myanmar correctly)
     font = ImageFont.truetype(str(font_path), font_size)
     dummy = Image.new("RGB", (1, 1), bg_color)
     draw = ImageDraw.Draw(dummy)

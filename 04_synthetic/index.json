@@ -1,0 +1,332 @@
+[
+  {
+    "filename": "0000001.png",
+    "text": "လျှော့ငွေ  3000",
+    "meta": {
+      "field_type": "total",
+      "handwritten": true,
+      "font": "Padauk-Regular.ttf",
+      "glyph_bank_used": null,
+      "text": "လျှော့ငွေ  3000"
+    }
+  },
+  {
+    "filename": "0000002.png",
+    "text": "Vou No : K89959389 Date:၀၉/၁၂/၂၀၂၃",
+    "meta": {
+      "field_type": "voucher_line",
+      "handwritten": true,
+      "font": "Padauk-Regular.ttf",
+      "glyph_bank_used": null,
+      "text": "Vou No : K89959389 Date:၀၉/၁၂/၂၀၂၃"
+    }
+  },
+  {
+    "filename": "0000003.png",
+    "text": "KSK",
+    "meta": {
+      "field_type": "vendor_name",
+      "handwritten": true,
+      "font": "Padauk-Regular.ttf",
+      "glyph_bank_used": null,
+      "text": "KSK"
+    }
+  },
+  {
+    "filename": "0000004.png",
+    "text": "01-617488",
+    "meta": {
+      "field_type": "phone",
+      "handwritten": false,
+      "font": "NotoSansMyanmar-Regular.ttf",
+      "glyph_bank_used": false,
+      "text": "01-617488"
+    }
+  },
+  {
+    "filename": "0000005.png",
+    "text": "600,000",
+    "meta": {
+      "field_type": "price",
+      "handwritten": false,
+      "font": "Padauk-Regular.ttf",
+      "glyph_bank_used": false,
+      "text": "600,000"
+    }
+  },
+  {
+    "filename": "0000006.png",
+    "text": "လက်ခံသူ :09 - 619 723 303",
+    "meta": {
+      "field_type": "label_value",
+      "handwritten": true,
+      "font": "NotoSansMyanmar-Regular.ttf",
+      "glyph_bank_used": null,
+      "text": "လက်ခံသူ :09 - 619 723 303"
+    }
+  },
+  {
+    "filename": "0000007.png",
+    "text": "Vou No : K76159359 Date:3-2-23",
+    "meta": {
+      "field_type": "voucher_line",
+      "handwritten": true,
+      "font": "NotoSansMyanmar-Regular.ttf",
+      "glyph_bank_used": null,
+      "text": "Vou No : K76159359 Date:3-2-23"
+    }
+  },
+  {
+    "filename": "0000008.png",
+    "text": "ရရန်ရှိငွေ :02-9683481",
+    "meta": {
+      "field_type": "label_value",
+      "handwritten": true,
+      "font": "Padauk-Bold.ttf",
+      "glyph_bank_used": null,
+      "text": "ရရန်ရှိငွေ :02-9683481"
+    }
+  },
+  {
+    "filename": "0000009.png",
+    "text": "မှုတ် 1 5,000 5,000",
+    "meta": {
+      "field_type": "item_line",
+      "handwritten": true,
+      "font": "Padauk-Regular.ttf",
+      "glyph_bank_used": null,
+      "text": "မှုတ် 1 5,000 5,000"
+    }
+  },
+  {
+    "filename": "0000010.png",
+    "text": "Payment : Cash Down Time:11:34:53 PM",
+    "meta": {
+      "field_type": "payment_line",
+      "handwritten": false,
+      "font": "NotoSansMyanmar-Regular.ttf",
+      "glyph_bank_used": false,
+      "text": "Payment : Cash Down Time:11:34:53 PM"
+    }
+  },
+  {
+    "filename": "0000011.png",
+    "text": "09-813848902,853305,09-294403322",
+    "meta": {
+      "field_type": "phone_list",
+      "handwritten": false,
+      "font": "NotoSansMyanmar-Regular.ttf",
+      "glyph_bank_used": false,
+      "text": "09-813848902,853305,09-294403322"
+    }
+  },
+  {
+    "filename": "0000012.png",
+    "text": "FRESH STORE",
+    "meta": {
+      "field_type": "vendor_name",
+      "handwritten": false,
+      "font": "Padauk-Regular.ttf",
+      "glyph_bank_used": false,
+      "text": "FRESH STORE"
+    }
+  },
+  {
+    "filename": "0000013.png",
+    "text": "05.11.2023",
+    "meta": {
+      "field_type": "date",
+      "handwritten": true,
+      "font": "NotoSansMyanmar-Regular.ttf",
+      "glyph_bank_used": null,
+      "text": "05.11.2023"
+    }
+  },
+  {
+    "filename": "0000014.png",
+    "text": "Customer: Customer",
+    "meta": {
+      "field_type": "customer",
+      "handwritten": false,
+      "font": "NotoSansMyanmar-Regular.ttf",
+      "glyph_bank_used": false,
+      "text": "Customer: Customer"
+    }
+  },
+  {
+    "filename": "0000015.png",
+    "text": "180000",
+    "meta": {
+      "field_type": "price",
+      "handwritten": false,
+      "font": "NotoSansMyanmar-Regular.ttf",
+      "glyph_bank_used": false,
+      "text": "180000"
+    }
+  },
+  {
+    "filename": "0000016.png",
+    "text": "ပို့ရန်: 14/01/2019",
+    "meta": {
+      "field_type": "label_value",
+      "handwritten": false,
+      "font": "Padauk-Bold.ttf",
+      "glyph_bank_used": false,
+      "text": "ပို့ရန်: 14/01/2019"
+    }
+  },
+  {
+    "filename": "0000017.png",
+    "text": "Vou No : K29930292 Date:၁-၁၁-၁၉",
+    "meta": {
+      "field_type": "voucher_line",
+      "handwritten": false,
+      "font": "Padauk-Bold.ttf",
+      "glyph_bank_used": false,
+      "text": "Vou No : K29930292 Date:၁-၁၁-၁၉"
+    }
+  },
+  {
+    "filename": "0000018.png",
+    "text": "500 Ks",
+    "meta": {
+      "field_type": "price",
+      "handwritten": false,
+      "font": "Padauk-Regular.ttf",
+      "glyph_bank_used": false,
+      "text": "500 Ks"
+    }
+  },
+  {
+    "filename": "0000019.png",
+    "text": "စိုက်ငွေ : 01-429164",
+    "meta": {
+      "field_type": "label_value",
+      "handwritten": true,
+      "font": "Padauk-Regular.ttf",
+      "glyph_bank_used": null,
+      "text": "စိုက်ငွေ : 01-429164"
+    }
+  },
+  {
+    "filename": "0000020.png",
+    "text": "ပေးငွေ - K ၅၀၀",
+    "meta": {
+      "field_type": "total",
+      "handwritten": true,
+      "font": "Padauk-Bold.ttf",
+      "glyph_bank_used": null,
+      "text": "ပေးငွေ - K ၅၀၀"
+    }
+  },
+  {
+    "filename": "0000021.png",
+    "text": "ကုန်မျိုးစုံရောင်းဝယ်ရေး",
+    "meta": {
+      "field_type": "vendor_name",
+      "handwritten": false,
+      "font": "NotoSansMyanmar-Regular.ttf",
+      "glyph_bank_used": false,
+      "text": "ကုန်မျိုးစုံရောင်းဝယ်ရေး"
+    }
+  },
+  {
+    "filename": "0000022.png",
+    "text": "စိုက်ငွေ: 21.12.2018",
+    "meta": {
+      "field_type": "label_value",
+      "handwritten": true,
+      "font": "NotoSansMyanmar-Regular.ttf",
+      "glyph_bank_used": null,
+      "text": "စိုက်ငွေ: 21.12.2018"
+    }
+  },
+  {
+    "filename": "0000023.png",
+    "text": "20,000 Ks",
+    "meta": {
+      "field_type": "price",
+      "handwritten": true,
+      "font": "Padauk-Regular.ttf",
+      "glyph_bank_used": null,
+      "text": "20,000 Ks"
+    }
+  },
+  {
+    "filename": "0000024.png",
+    "text": "ရရန်ရှိငွေ: 02-2299954",
+    "meta": {
+      "field_type": "label_value",
+      "handwritten": true,
+      "font": "Padauk-Regular.ttf",
+      "glyph_bank_used": null,
+      "text": "ရရန်ရှိငွေ: 02-2299954"
+    }
+  },
+  {
+    "filename": "0000025.png",
+    "text": "ငါးပိ 1 5,000 5,000",
+    "meta": {
+      "field_type": "item_line",
+      "handwritten": false,
+      "font": "NotoSansMyanmar-Regular.ttf",
+      "glyph_bank_used": false,
+      "text": "ငါးပိ 1 5,000 5,000"
+    }
+  },
+  {
+    "filename": "0000026.png",
+    "text": "ပြည်ပဲပြုတ် အထည်ဆိုင်",
+    "meta": {
+      "field_type": "vendor_name",
+      "handwritten": true,
+      "font": "NotoSansMyanmar-Regular.ttf",
+      "glyph_bank_used": null,
+      "text": "ပြည်ပဲပြုတ် အထည်ဆိုင်"
+    }
+  },
+  {
+    "filename": "0000027.png",
+    "text": "အဇိုလာ 3 500 1,500",
+    "meta": {
+      "field_type": "item_line",
+      "handwritten": true,
+      "font": "Padauk-Bold.ttf",
+      "glyph_bank_used": null,
+      "text": "အဇိုလာ 3 500 1,500"
+    }
+  },
+  {
+    "filename": "0000028.png",
+    "text": "328552,09-362885477",
+    "meta": {
+      "field_type": "phone_list",
+      "handwritten": false,
+      "font": "NotoSansMyanmar-Regular.ttf",
+      "glyph_bank_used": false,
+      "text": "328552,09-362885477"
+    }
+  },
+  {
+    "filename": "0000029.png",
+    "text": "လက်ဖက်ရည် 2ကီလို 2,000 4,000",
+    "meta": {
+      "field_type": "item_line",
+      "handwritten": false,
+      "font": "Padauk-Regular.ttf",
+      "glyph_bank_used": false,
+      "text": "လက်ဖက်ရည် 2ကီလို 2,000 4,000"
+    }
+  },
+  {
+    "filename": "0000030.png",
+    "text": "K10,000",
+    "meta": {
+      "field_type": "price",
+      "handwritten": false,
+      "font": "NotoSansMyanmar-Regular.ttf",
+      "glyph_bank_used": false,
+      "text": "K10,000"
+    }
+  }
+]
