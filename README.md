@@ -1,25 +1,15 @@
 # yayshay — Burmese Receipt OCR
 
-End-to-end OCR for Myanmar (Burmese) handwritten/printed receipt line images.
-CRNN + CTC + 4-gram LM shallow fusion. Trained on a 5-way balanced mix of
-printed documents, handwritten sentences, handwritten dates, and
-template-mined synthetic receipts.
+This model is open to anyone who wants to fine-tune this model to whatever burmese-language related OCR task. This model works particularly well in printed Burmese PDFs and documents of different fonts and writing styles, further training on burmese handwritten data and mixed data (mixture of printed and handwritten documents) will help to drive down error rates for this model. This model already works particularly well for handwritten data given the sparse training set that was available to me!
 
-## Results
+CRNN + CTC + Beam Search architecture
+Made with the intention of training for Myanmar (Burmese) receipt line recognition but generalizes well to general printed burmese of different fonts as shown in the results. Would perform much better with more real world burmese receipt training data. Given the heterogenous and sparse nature of burmese handwritten data that I had to work with, 19% CER is a good starting point but can be improved with access to more training data.  
 
-| Dataset | Content | CER |
-|---|---|---|
-| **Appen receipts** (held-out test) | Hybrid printed + handwritten receipts | **19.40%** |
-| **myOCR val** | Printed Burmese (books, press) | 0.97% |
-| **alex val** | Printed Burmese (NUG government docs) | 2.38% |
-| **BHSD val** | Handwritten Burmese sentences | 21.75% |
+This model was trained on a mix weigted random sampling batches - derived from burmese datasets found via the internet from various sources. Synthetically generated data made to match line items typically found in burmese receipts - were also geneerated from this sources. Each training batch has an equal mix of each souce including synthetic data.
 
-See [ARCHITECTURE.md](scripts/ARCHITECTURE.md) for pipeline details,
-CTC math, LM fusion math, and the full ablation (including three
-documented failure modes with autoregressive decoders).
 
-## Try the demo in 30 seconds
 
+## Demo
 ```bash
 git clone https://github.com/HanThitNyiNyi/burmeseocr
 cd burmeseocr
@@ -41,22 +31,6 @@ See [scripts/DEMO.md](scripts/DEMO.md) for `--image path.png` to run on
 your own receipt line, `--no-nrc` to skip the NRC example, and all other
 options.
 
-## Why CRNN?
-
-For Burmese OCR in 2025, CRNN + CTC + LM shallow fusion is the right
-baseline, not a legacy choice. Short version:
-
-- **No Burmese-pretrained transformer encoder exists** (TrOCR, Donut, etc.
-  were pretrained on English/Chinese/Latin-script only)
-- **50K training samples is in CRNN's sweet spot** but far below what
-  from-scratch transformers need
-- **CTC cannot hallucinate** — we empirically confirmed this by trying
-  three autoregressive alternatives (VG-LC, char/syllable Post-OCR S2S),
-  all of which generated fluent-but-wrong Burmese
-- **Industry OCR systems converge on CRNN** for low-resource scripts
-  (PaddleOCR, Tesseract 4+, EasyOCR)
-
-Full discussion in [scripts/ARCHITECTURE.md § 0](scripts/ARCHITECTURE.md#0-why-crnn-and-not-a-more-recent-architecture).
 
 ## Quick start
 
@@ -108,30 +82,6 @@ python scripts/evaluate.py --checkpoint models/crnn_best.pt \
     --split appen_test --device cuda
 ```
 
-## Project layout
-
-```
-yayshay/
-├── README.md              (this file)
-├── requirements.txt
-├── scripts/
-│   ├── ARCHITECTURE.md    Detailed pipeline + math documentation
-│   ├── model.py           CRNN architecture (8.3M params)
-│   ├── ocr_data.py        Datasets, Vocab, preprocessing
-│   ├── ctc_lm_decode.py   CTC beam search + LM shallow fusion
-│   ├── train.py           Training entrypoint
-│   ├── evaluate.py        CLI evaluation with greedy / LM / Post-OCR
-│   ├── synthetic_receipts.py    Template-mined synthetic generator
-│   ├── appen_templates.py Template miner from APPEN_TRAIN_SET
-│   ├── nrc_glyph_extract.py     Handwritten Burmese digit glyph bank
-│   └── build_char_lm.py   Build the 4-gram LM from training labels
-├── 01_appen_bills/        Appen Myanmar receipts (5 cards, labels only)
-├── 02_printed_docs/       Printed Burmese docs (alexbeatson, 9,065 lines)
-├── 05_handwritten_sentences/   BHSD (DatarrX, 2,249 lines)
-└── models/
-    └── crnn_best.pt       Production checkpoint (not in git — download from HF)
-```
-
 ## Train from scratch
 
 See `scripts/ARCHITECTURE.md` section 4 for the full training data mix.
@@ -168,7 +118,7 @@ python scripts/evaluate.py \
     --split appen_test --device cuda
 ```
 
-Total training cost: ~$0.75 on a Vast.ai RTX 5070 Ti.
+
 
 ## Data sources (public, cite if you use them)
 
@@ -180,18 +130,6 @@ Total training cost: ~$0.75 on a Vast.ai RTX 5070 Ti.
 | `chuuhtetnaing/myOCR` | CC-BY-NC-SA-4.0 | 23,856 printed Burmese from books/press (preprocessed fork of LULab/myOCR) |
 | Appen `IMG_OCR_MYA_CN/BILLS` | Kaggle research | 5 Myanmar receipt cards (local labels) |
 
-## What didn't work (documented for reproducibility)
-
-Three autoregressive decoder-based approaches were tried and all
-hallucinated on heterogeneous low-resource training data:
-
-- **VG-LC** (32M-param transformer decoder over CRNN lattice): 59% Appen CER
-- **Post-OCR char-level Transformer-S2S** (1.9M params): 77% Appen CER
-- **Post-OCR syllable-level Transformer-S2S** (2.8M params, sylbreak): 200%+ Appen CER
-
-Code for all three is in `scripts/` (prefixed `vg_lc_*`, `post_ocr_*`) for
-reproducibility. See `scripts/ARCHITECTURE.md` section 6.3.
-
 ## Citations
 
 Core architecture:
@@ -200,6 +138,4 @@ Core architecture:
 - Hannun et al. 2014 — DeepSpeech, prefix beam search + LM fusion
 - Aung, Thu, Oo 2024 — myOCR (iSAI-NLP)
 
-## License
 
-MIT License. See `LICENSE`.
