@@ -95,3 +95,5 @@ syllable_vocab.json
 secrets.*
 *.key
 *.pem
+models/checkpoints/*.pt
+data/
