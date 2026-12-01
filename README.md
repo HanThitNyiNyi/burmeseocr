@@ -128,7 +128,7 @@ python scripts/evaluate.py \
 | `DatarrX/Burmese-Handwritten-Sentence-Dataset` | CC-BY | 2,249 handwritten sentences from 64 writers |
 | `PyaeLinn/myNRC-OCR_Sample-Dataset` | Apache 2.0 (gated) | 9,661 handwritten Burmese date strips from NRC cards |
 | `chuuhtetnaing/myOCR` | CC-BY-NC-SA-4.0 | 23,856 printed Burmese from books/press (preprocessed fork of LULab/myOCR) |
-| Appen `IMG_OCR_MYA_CN/BILLS` | Kaggle research | 5 Myanmar receipt cards (local labels) |
+| Appen  | Kaggle research | 5 Myanmar receipt cards (local labels) |
 
 ## Citations
 
