@@ -205,6 +205,25 @@ def main():
             augment=not args.no_augment,
         )
         print(f"Train (concat): {len(train_ds)}")
+
+        # Add NRC + myOCR val splits (last 500 samples of each) for per-epoch monitoring.
+        # These overlap slightly with training data when nrc/myocr mix weights > 0;
+        # final scorecard still uses fully held-out eval.
+        try:
+            from ocr_data import NRCDataset as _NRCDS
+            _nrc_full = _NRCDS(augment=False)
+            if len(_nrc_full) > 500:
+                val_sets["nrc"] = Subset(_nrc_full, list(range(len(_nrc_full) - 500, len(_nrc_full))))
+        except Exception as _e:
+            print(f"Could not add NRC val split: {_e}")
+        try:
+            from ocr_data import MyOCRDataset as _MyOCRDS
+            _myocr_full = _MyOCRDS(augment=False)
+            if len(_myocr_full) > 500:
+                val_sets["myocr"] = Subset(_myocr_full, list(range(len(_myocr_full) - 500, len(_myocr_full))))
+        except Exception as _e:
+            print(f"Could not add myOCR val split: {_e}")
+
         for k, v in val_sets.items():
             print(f"Val ({k}): {len(v)}")
 
