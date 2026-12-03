@@ -571,6 +571,7 @@ def make_mixed_training_set(
     nrc_mix_weight: float = 0.0,              # NEW — 0.0 disables NRC stream
     nrc_token: str = None,                    # HF token (falls back to $HF_TOKEN)
     myocr_mix_weight: float = 0.0,            # NEW — 0.0 disables myOCR stream
+    appen_mix_weight: float = 0.0,            # NEW — 0.0 disables Appen-train stream
     augment: bool = True,
 ):
     """Build training + val + test sets for the mixed printed+handwritten run.
@@ -635,6 +636,12 @@ def make_mixed_training_set(
         myocr_train = MyOCRDataset(split="train", augment=augment)
         print(f"[mix] myOCR (LULab) printed lines: {len(myocr_train)} samples")
 
+    # --- Optional Appen train split (small — ~42 receipt lines)
+    appen_train = None
+    if appen_mix_weight > 0:
+        appen_train = AppenLineDataset(split="train")
+        print(f"[mix] Appen receipts (train): {len(appen_train)} samples")
+
     # --- Concat + weighted sampler
     datasets_list = [alex_train, bhsd_train]
     weights = (
@@ -653,6 +660,10 @@ def make_mixed_training_set(
     if myocr_train is not None:
         datasets_list.append(myocr_train)
         weights += [myocr_mix_weight / len(myocr_train)] * len(myocr_train)
+
+    if appen_train is not None:
+        datasets_list.append(appen_train)
+        weights += [appen_mix_weight / len(appen_train)] * len(appen_train)
 
     train_dataset = ConcatDataset(datasets_list)
     total_per_epoch = sum(len(d) for d in datasets_list)

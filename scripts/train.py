@@ -146,6 +146,8 @@ def main():
                         help="Target fraction of NRC handwritten-date samples per batch (0.0 disables). Requires HF_TOKEN env var.")
     parser.add_argument("--myocr-mix-weight", type=float, default=0.0,
                         help="Target fraction of LULab/myOCR printed samples per batch (0.0 disables).")
+    parser.add_argument("--appen-mix-weight", type=float, default=0.0,
+                        help="Target fraction of Appen receipt train samples per batch (0.0 disables). Only ~42 samples — use low weight (0.05-0.10) to avoid overfit.")
     parser.add_argument("--use-stn", action="store_true",
                         help="Prepend a TPS Spatial Transformer Network to the CRNN "
                              "for learned rectification of distorted text (ASTER-style).")
@@ -183,15 +185,16 @@ def main():
         val_sets["alexbeatson"] = Subset(full_val, val_idx)
         print(f"Train: {len(train_ds)}  Val (alexbeatson): {len(val_sets['alexbeatson'])}")
     else:
-        # Rebalance: alex and BHSD share whatever is left after synthetic + NRC + myOCR
+        # Rebalance: alex and BHSD share whatever is left after synthetic + NRC + myOCR + Appen
         synth_w = args.synthetic_mix_weight if args.synthetic_root else 0.0
         nrc_w = args.nrc_mix_weight
         myocr_w = args.myocr_mix_weight
-        remaining = max(0.0, 1.0 - synth_w - nrc_w - myocr_w)
+        appen_w = args.appen_mix_weight
+        remaining = max(0.0, 1.0 - synth_w - nrc_w - myocr_w - appen_w)
         printed_w = args.printed_mix_weight * remaining
         hw_w = (1.0 - args.printed_mix_weight) * remaining
         print(f"Loading mixed training set — printed={printed_w:.2f}  bhsd={hw_w:.2f}  "
-              f"synthetic={synth_w:.2f}  nrc={nrc_w:.2f}  myocr={myocr_w:.2f}")
+              f"synthetic={synth_w:.2f}  nrc={nrc_w:.2f}  myocr={myocr_w:.2f}  appen={appen_w:.2f}")
         train_ds, sampler, val_sets, _ = make_mixed_training_set(
             seed=args.seed,
             val_frac_alex=args.val_frac,
@@ -202,6 +205,7 @@ def main():
             synthetic_root=args.synthetic_root,
             nrc_mix_weight=nrc_w,
             myocr_mix_weight=myocr_w,
+            appen_mix_weight=appen_w,
             augment=not args.no_augment,
         )
         print(f"Train (concat): {len(train_ds)}")
