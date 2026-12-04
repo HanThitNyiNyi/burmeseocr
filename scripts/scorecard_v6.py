@@ -70,7 +70,7 @@ def ctc_greedy(logp: np.ndarray, vocab: Vocab) -> str:
         if i != prev and i != blank:
             out.append(int(i))
         prev = int(i)
-    return "".join(vocab.id_to_char[i] for i in out if i < len(vocab.id_to_char))
+    return "".join(vocab.idx_to_char[i] for i in out if i < len(vocab.idx_to_char))
 
 
 def predict_one(model, vocab, img_np, device, lm=None, alpha=0.2, beam=20):
@@ -103,11 +103,11 @@ def predict_one(model, vocab, img_np, device, lm=None, alpha=0.2, beam=20):
 
 
 def eval_dataset(model, vocab, device, ds, name, lm=None, alpha=0.2, beam=20,
-                 max_samples=None):
+                 max_samples=None, post_ocr=None):
     print(f"\n=== {name} ===")
     print(f"  size: {len(ds)}")
     n = min(len(ds), max_samples) if max_samples else len(ds)
-    greedy_preds, lm_preds, truths, imgs = [], [], [], []
+    greedy_preds, lm_preds, post_preds, truths, imgs = [], [], [], [], []
     for i in range(n):
         try:
             item = ds[i]
@@ -118,6 +118,14 @@ def eval_dataset(model, vocab, device, ds, name, lm=None, alpha=0.2, beam=20,
         g, lp = predict_one(model, vocab, img, device, lm, alpha, beam)
         greedy_preds.append(g)
         lm_preds.append(lp)
+        # Post-OCR correction applied on top of LM-fused output
+        if post_ocr is not None:
+            try:
+                post_preds.append(post_ocr(lp))
+            except Exception as e:
+                post_preds.append(lp)
+        else:
+            post_preds.append(lp)
         truths.append(truth)
         if len(imgs) < 5:
             imgs.append(img)
@@ -125,11 +133,16 @@ def eval_dataset(model, vocab, device, ds, name, lm=None, alpha=0.2, beam=20,
             print(f"  {i+1}/{n}")
     greedy_cer = dataset_cer(greedy_preds, truths)
     lm_cer = dataset_cer(lm_preds, truths)
+    post_cer = dataset_cer(post_preds, truths)
     print(f"  greedy CER: {greedy_cer:.4f} ({greedy_cer*100:.2f}%)")
     if lm:
         print(f"  LM CER:     {lm_cer:.4f} ({lm_cer*100:.2f}%)")
-    return {"name": name, "n": len(truths), "greedy_cer": greedy_cer, "lm_cer": lm_cer,
-            "truths": truths, "greedy": greedy_preds, "lm": lm_preds, "imgs": imgs}
+    if post_ocr is not None:
+        print(f"  post CER:   {post_cer:.4f} ({post_cer*100:.2f}%)")
+    return {"name": name, "n": len(truths),
+            "greedy_cer": greedy_cer, "lm_cer": lm_cer, "post_cer": post_cer,
+            "truths": truths, "greedy": greedy_preds, "lm": lm_preds,
+            "post": post_preds, "imgs": imgs}
 
 
 def save_samples_png(result, out_path, num=3):
@@ -166,6 +179,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", default="models/checkpoints/crnn_best.pt")
     ap.add_argument("--lm-path", default="lm_cache/char_lm_4gram_v5.json")
+    ap.add_argument("--syl-lm-path", default=None,
+                    help="Syllable n-gram LM for post-OCR correction. "
+                         "If set, adds a 3rd 'post' CER column.")
+    ap.add_argument("--post-margin", type=float, default=0.5,
+                    help="Correction must beat original by this many nats to apply.")
     ap.add_argument("--synthetic-root", default="/workspace/synthetic_v6")
     ap.add_argument("--out-dir", default="scorecard_v6")
     ap.add_argument("--num-samples", type=int, default=3)
@@ -181,25 +199,32 @@ def main():
     print("Loading vocab + model...")
     vocab = Vocab()
     ckpt = torch.load(args.checkpoint, map_location=args.device, weights_only=False)
-    state = ckpt.get("model", ckpt.get("state_dict", ckpt))
+    state = ckpt.get("model_state", ckpt.get("model", ckpt.get("state_dict", ckpt)))
     use_stn = ckpt.get("use_stn", False) if isinstance(ckpt, dict) else False
-    model = CRNN(vocab_size=len(vocab), use_stn=use_stn).to(args.device)
+    model = CRNN(vocab_size=vocab.size, use_stn=use_stn).to(args.device)
     model.load_state_dict(state)
     model.eval()
     print(f"  model loaded (use_stn={use_stn})")
 
     print("Loading LM...")
-    lm = CharNGramLM.from_json(args.lm_path)
+    lm = CharNGramLM.load(args.lm_path)
     print(f"  LM loaded")
+
+    post_ocr = None
+    if args.syl_lm_path:
+        print(f"Loading post-OCR corrector from {args.syl_lm_path}...")
+        from post_ocr_correct import PostOCRCorrector
+        post_ocr = PostOCRCorrector.load(args.syl_lm_path, margin=args.post_margin)
+        print(f"  post-OCR ready ({len(post_ocr.known_syls)} known syllables)")
 
     results = {}
     tasks = [
         ("appen_test", "Appen receipts (test)",
          lambda: AppenLineDataset(split="test")),
         ("alexbeatson", "Alexbeatson (printed Burmese)",
-         lambda: AlexbeatsonDataset(split="val")),
+         lambda: AlexbeatsonDataset()),
         ("bhsd", "BHSD (handwritten chars)",
-         lambda: BHSDDataset(split="val")),
+         lambda: BHSDDataset()),
         ("nrc", "NRC (handwritten dates)",
          lambda: NRCDataset()),
         ("myocr", "myOCR (printed Burmese)",
@@ -213,10 +238,10 @@ def main():
             ds = loader()
             r = eval_dataset(model, vocab, args.device, ds, display_name,
                              lm=lm, alpha=args.alpha, beam=args.beam_width,
-                             max_samples=args.max_eval)
+                             max_samples=args.max_eval, post_ocr=post_ocr)
             save_samples_png(r, out_dir / f"{key}.png", args.num_samples)
             results[key] = {k: v for k, v in r.items()
-                            if k not in ["truths", "greedy", "lm", "imgs"]}
+                            if k not in ["truths", "greedy", "lm", "post", "imgs"]}
         except Exception as e:
             print(f"  {display_name} failed: {type(e).__name__}: {e}")
             import traceback
@@ -226,13 +251,21 @@ def main():
         json.dump(results, f, indent=2, ensure_ascii=False)
 
     print("\n" + "=" * 70)
-    print("v6 SCORECARD")
+    print("SCORECARD")
     print("=" * 70)
-    print(f"{'Dataset':<40} {'n':>6} {'greedy':>10} {'LM':>10}")
-    print("-" * 70)
-    for k, v in results.items():
-        print(f"{v['name']:<40} {v['n']:>6} "
-              f"{v['greedy_cer']*100:>9.2f}% {v['lm_cer']*100:>9.2f}%")
+    if post_ocr is not None:
+        print(f"{'Dataset':<38} {'n':>5} {'greedy':>9} {'LM':>9} {'post':>9}")
+        print("-" * 76)
+        for k, v in results.items():
+            print(f"{v['name']:<38} {v['n']:>5} "
+                  f"{v['greedy_cer']*100:>8.2f}% {v['lm_cer']*100:>8.2f}% "
+                  f"{v.get('post_cer',0)*100:>8.2f}%")
+    else:
+        print(f"{'Dataset':<40} {'n':>6} {'greedy':>10} {'LM':>10}")
+        print("-" * 70)
+        for k, v in results.items():
+            print(f"{v['name']:<40} {v['n']:>6} "
+                  f"{v['greedy_cer']*100:>9.2f}% {v['lm_cer']*100:>9.2f}%")
     print(f"\nSaved to: {out_dir}")
 
 
